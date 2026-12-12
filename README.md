@@ -66,6 +66,12 @@ VIA_HYPE_API_KEY=... python3 export_catalog.py --markup 1.5 > catalog.csv
 
 `quickstart` only reads (balance and catalog) unless you pass `--order <service> <link> <quantity>`, which creates a real order and charges your balance.
 
+## Postman
+
+Import [`postman/via-hype-reseller-api.postman_collection.json`](postman/via-hype-reseller-api.postman_collection.json) (Postman collection v2.1). It has one request per action, including the batch forms, with example responses and error cases.
+
+Put your key in a Postman environment variable named `key` (type *secret*), not in the collection, and never share an exported environment that contains it. After `add` and `refill`, the collection stores the returned IDs in `order_id` and `refill_id`. The `add` requests create real orders and charge your balance.
+
 ## Methods
 
 | Node.js | Python | Action | Returns |

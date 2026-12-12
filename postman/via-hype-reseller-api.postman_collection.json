@@ -1,0 +1,1350 @@
+{
+  "info": {
+    "_postman_id": "6b05fa0c-d3e2-5d15-b2ef-07721ac1f92c",
+    "name": "Via Hype Reseller API",
+    "description": "Prepaid SMM API following the common SMM panel v2 conventions: list services, check balance, create orders, track status and request eligible refills through one POST endpoint.\n\n**Getting a key.** Keys are available to approved resellers. Create an account at https://viahype.store, request access to the reseller program in the dashboard, accept the reseller terms and wait for approval. Then create a key: it is shown once.\n\n**Using this collection.** Put your key in the `key` variable of a Postman environment (type *secret*), not in the collection. Every request sends `key` and `action` in a JSON body to `POST {{baseUrl}}/api/v2`. The API also accepts `application/x-www-form-urlencoded`. Keep keys on your server and never share an exported collection or environment that contains one.\n\n**Limits.** 120 requests and 20 `add` attempts per minute per key, plus 30 orders per rolling 10 minutes per account (website and API together). HTTP 429 includes `Retry-After: 60`. Batches of `status`, `refill` and `refill_status` count as one request.\n\n**Errors.** Business errors return HTTP 200 with `{\"error\": \"...\"}`. Invalid or blocked keys return 401; limits return 429.\n\n**Links**\n- Documentation: https://viahype.store/developers\n- OpenAPI specification: https://viahype.store/openapi.json\n- Node.js and Python clients: https://github.com/viahype/via-hype-api-examples\n- Support: hello@viahype.store",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Catalog and balance",
+      "item": [
+        {
+          "id": "f832de1b-32f9-5d45-9336-39153a9748d8",
+          "name": "services — list catalog",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"services\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2"
+              ]
+            },
+            "description": "Returns every option available through the API.\n\n- `rate` is the price per 1,000 in your account currency (BRL or USD), the same as on the website.\n- Unavailable services are omitted and may come back with the same `service` ID.\n- `refill` tells whether refill is available through the API; `refill_days` is the guarantee period.\n- `contasReais` reflects the source's declaration of real accounts.\n- Services that need fields beyond `link`, `quantity` and `comments` are available only on the website."
+          },
+          "response": [
+            {
+              "id": "bf459f58-571f-556b-8249-f3e593ad6f94",
+              "name": "Catalog (one item shown)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"services\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "[\n  {\n    \"service\": 10284012,\n    \"name\": \"Followers · 30-day refill\",\n    \"type\": \"Default\",\n    \"category\": \"instagram / Followers\",\n    \"rate\": \"7.80\",\n    \"min\": 10,\n    \"max\": 100000,\n    \"refill\": true,\n    \"cancel\": false,\n    \"contasReais\": false,\n    \"start_time\": \"0-6 Hours\",\n    \"speed_per_day\": {\n      \"min\": 1000,\n      \"max\": 5000\n    },\n    \"refill_days\": 30,\n    \"refill_lifetime\": false,\n    \"refill_guarantee\": true,\n    \"quality\": \"essential\",\n    \"link_example\": \"https://www.instagram.com/yourprofile\",\n    \"description\": \"Starts in 0-6 Hours · 1000-5000/day · 30-day refill guarantee (manually reviewed) · Essential\"\n  }\n]"
+            },
+            {
+              "id": "32cc9a9e-f191-5a59-beb7-90e08d237ebf",
+              "name": "Invalid API key (401)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"balance\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "{\n  \"error\": \"Invalid API key\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "08bab7ee-9ffc-54cb-a2c9-e84829a97128",
+          "name": "balance — prepaid balance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"balance\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2"
+              ]
+            },
+            "description": "Returns the prepaid balance of the account that owns the key. The balance is topped up on the website in crypto (USDT, USDC or BTC)."
+          },
+          "response": [
+            {
+              "id": "c7d3f174-f7ca-5d4d-8bfe-6e42ec9fa5fc",
+              "name": "Balance",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"balance\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "{\n  \"balance\": \"25.00\",\n  \"currency\": \"USD\"\n}"
+            },
+            {
+              "id": "32cc9a9e-f191-5a59-beb7-90e08d237ebf",
+              "name": "Invalid API key (401)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"balance\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "{\n  \"error\": \"Invalid API key\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Read-only requests. Safe to run first."
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "id": "332a391f-0b40-54ae-9b58-674a115282ca",
+          "name": "add — create order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"add\",\n  \"service\": {{service_id}},\n  \"link\": \"https://www.instagram.com/yourprofile\",\n  \"quantity\": {{quantity}},\n  \"reference\": \"{{reference}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2"
+              ]
+            },
+            "description": "Creates an order and charges the prepaid balance. **This spends real balance.**\n\n- `link` must identify the target the service needs: profile/channel for followers, post/video for likes and comments. Homepages are rejected. See `link_example` in `services`.\n- `reference` (optional, 1–100 characters `A–Z a–z 0–9 . _ : -`) is unique per key. Repeating it returns the same order without a new charge, so use it to retry safely after a timeout. A different payload with a used reference returns an error.\n- `runs` or `interval` return `Drip-feed is not available`.\n- The price is frozen at creation. The charge is rounded up to cents, with a minimum of one cent.\n- Never send end-customer names, emails, phone numbers or tax IDs.\n\nThe test script stores the returned ID in the `order_id` collection variable."
+          },
+          "response": [
+            {
+              "id": "0fe89057-7da0-5462-8309-ffb1db0e12c7",
+              "name": "Order created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"add\",\n  \"service\": {{service_id}},\n  \"link\": \"https://www.instagram.com/yourprofile\",\n  \"quantity\": {{quantity}},\n  \"reference\": \"{{reference}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "{\n  \"order\": \"00000000-0000-4000-8000-000000000001\"\n}"
+            },
+            {
+              "id": "7df2bb6f-9d49-5afe-9b85-c5f8f670cd66",
+              "name": "Insufficient balance",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"add\",\n  \"service\": {{service_id}},\n  \"link\": \"https://www.instagram.com/yourprofile\",\n  \"quantity\": {{quantity}},\n  \"reference\": \"{{reference}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "{\n  \"error\": \"Insufficient balance\"\n}"
+            },
+            {
+              "id": "8d4e1ada-1491-5373-bcf6-413afcd4781a",
+              "name": "Reference reused with a different payload",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"add\",\n  \"service\": {{service_id}},\n  \"link\": \"https://www.instagram.com/yourprofile\",\n  \"quantity\": {{quantity}},\n  \"reference\": \"{{reference}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "{\n  \"error\": \"Reference already used for a different order\"\n}"
+            },
+            {
+              "id": "5e9d2b8e-c41d-58fa-aa5b-8b91c63268a3",
+              "name": "Order limit (429)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"add\",\n  \"service\": {{service_id}},\n  \"link\": \"https://www.instagram.com/yourprofile\",\n  \"quantity\": {{quantity}},\n  \"reference\": \"{{reference}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                },
+                {
+                  "key": "Retry-After",
+                  "value": "60"
+                }
+              ],
+              "body": "{\n  \"error\": \"Order limit exceeded\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && data.order) {",
+                  "  pm.collectionVariables.set('order_id', data.order);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "dd696e2b-9180-59fb-9332-ea113baf6cb8",
+          "name": "add — custom comments",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"add\",\n  \"service\": {{comments_service_id}},\n  \"link\": \"https://www.instagram.com/p/ABC123\",\n  \"quantity\": 10,\n  \"comments\": \"Great post!\\nLove this\\nAmazing shot\\nSo good\\nNice one\\nBeautiful\\nWell done\\nAwesome\\nGreat work\\nLove the colors\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2"
+              ]
+            },
+            "description": "For services whose `type` is `Custom Comments`. Send one comment per line in `comments`; `quantity` must match the number of lines.\n\nThe default `comments_service_id` is an Instagram comments option (minimum 10); pick another `Custom Comments` service from `services` if needed. **This spends real balance.**"
+          },
+          "response": [
+            {
+              "id": "0fe89057-7da0-5462-8309-ffb1db0e12c7",
+              "name": "Order created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"add\",\n  \"service\": {{comments_service_id}},\n  \"link\": \"https://www.instagram.com/p/ABC123\",\n  \"quantity\": 10,\n  \"comments\": \"Great post!\\nLove this\\nAmazing shot\\nSo good\\nNice one\\nBeautiful\\nWell done\\nAwesome\\nGreat work\\nLove the colors\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "{\n  \"order\": \"00000000-0000-4000-8000-000000000003\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && data.order) {",
+                  "  pm.collectionVariables.set('order_id', data.order);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "68e22611-4560-5895-b8c8-eebf9adb2732",
+          "name": "status — one order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"status\",\n  \"order\": \"{{order_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2"
+              ]
+            },
+            "description": "Order statuses:\n\n| status | Meaning |\n|---|---|\n| Pending | Awaiting processing or send confirmation |\n| In progress | Delivery in progress |\n| Completed | Delivery completed |\n| Partial | Partially delivered; missing part refunded |\n| Canceled | Canceled or failed; amount refunded |\n\nOrder IDs are opaque strings: store them unchanged."
+          },
+          "response": [
+            {
+              "id": "6aafee97-77eb-5389-ab02-1ff8f7164b4b",
+              "name": "Order status",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"status\",\n  \"order\": \"{{order_id}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "{\n  \"charge\": \"0.78\",\n  \"start_count\": 0,\n  \"status\": \"Pending\",\n  \"remains\": 100,\n  \"currency\": \"USD\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "95590863-f335-537e-a5a9-2a3488f13047",
+          "name": "status — up to 100 orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"status\",\n  \"orders\": \"{{order_id}},00000000-0000-4000-8000-000000000003\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2"
+              ]
+            },
+            "description": "`orders` takes 1–100 comma-separated IDs and counts as one request. The response is a map by ID; an invalid or unowned ID gets its own `error`."
+          },
+          "response": [
+            {
+              "id": "5828b62c-023d-5ecc-bbde-09cc5690b776",
+              "name": "Statuses by ID",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"status\",\n  \"orders\": \"00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000003\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "{\n  \"00000000-0000-4000-8000-000000000001\": {\n    \"charge\": \"0.78\",\n    \"start_count\": 1520,\n    \"status\": \"Completed\",\n    \"remains\": 0,\n    \"currency\": \"USD\"\n  },\n  \"00000000-0000-4000-8000-000000000003\": {\n    \"error\": \"Invalid order ID\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "id": "0b4ff899-9b57-5480-884f-ad4550bf9f01",
+          "name": "cancel — not available",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"cancel\",\n  \"order\": \"{{order_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2"
+              ]
+            },
+            "description": "Kept for compatibility with SMM panel integrations. Cancellation is not available through the reseller API and always returns an error. Undelivered amounts return to the prepaid balance automatically."
+          },
+          "response": [
+            {
+              "id": "a50ef9f7-1549-53b7-b676-cb88897f16be",
+              "name": "Not available",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"cancel\",\n  \"order\": \"{{order_id}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "{\n  \"error\": \"Cancellation is not available through the API. Contact support for refill requests.\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "`add` charges the prepaid balance."
+    },
+    {
+      "name": "Refills",
+      "item": [
+        {
+          "id": "79c2f6ec-ce1d-5a83-ba7f-80d939d18689",
+          "name": "refill — request refill",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"refill\",\n  \"order\": \"{{order_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2"
+              ]
+            },
+            "description": "For a completed or partially delivered order, within the option's refill period counted from completion. One request per 24 hours per order and none while another is in progress.\n\nEvery guaranteed refill is manually reviewed before submission. The link must stay unchanged and public, and the count must not have fallen below the initial count.\n\nThe test script stores the returned ID in the `refill_id` collection variable."
+          },
+          "response": [
+            {
+              "id": "f6caec1e-7d63-5736-8f5a-c15eea8e4071",
+              "name": "Refill requested",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"refill\",\n  \"order\": \"{{order_id}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "{\n  \"refill\": \"00000000-0000-4000-8000-000000000002\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && typeof data.refill === 'string') {",
+                  "  pm.collectionVariables.set('refill_id', data.refill);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "9229c51d-5d86-5919-9926-dd5fb2bd8e85",
+          "name": "refill — up to 100 orders",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"refill\",\n  \"orders\": \"{{order_id}},00000000-0000-4000-8000-000000000003\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2"
+              ]
+            },
+            "description": "`orders` takes 1–100 comma-separated IDs. Send batches one after another, not in parallel. Each order gets its refill ID or its own `error`."
+          },
+          "response": [
+            {
+              "id": "cedb867f-0d89-5e24-86cf-5eac162bdd6d",
+              "name": "Refills by order",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"refill\",\n  \"orders\": \"00000000-0000-4000-8000-000000000001,00000000-0000-4000-8000-000000000003\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "[\n  {\n    \"order\": \"00000000-0000-4000-8000-000000000001\",\n    \"refill\": \"00000000-0000-4000-8000-000000000002\"\n  },\n  {\n    \"order\": \"00000000-0000-4000-8000-000000000003\",\n    \"refill\": {\n      \"error\": \"Refill unavailable; contact support\"\n    }\n  }\n]"
+            }
+          ]
+        },
+        {
+          "id": "24162f4b-aba1-55db-b306-f9348c32f8f5",
+          "name": "refill_status — one refill",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"refill_status\",\n  \"refill\": \"{{refill_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2"
+              ]
+            },
+            "description": "Status of a refill returned by `refill`. A `reason` may come with the status."
+          },
+          "response": [
+            {
+              "id": "a850c325-fc4f-5cd5-a806-4294219e3a8c",
+              "name": "Refill status",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"refill_status\",\n  \"refill\": \"{{refill_id}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "{\n  \"status\": \"Pending\"\n}"
+            }
+          ]
+        },
+        {
+          "id": "d89746b7-58e1-519c-be20-d9251508700b",
+          "name": "refill_status — up to 100 refills",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"refill_status\",\n  \"refills\": \"{{refill_id}},00000000-0000-4000-8000-000000000004\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v2"
+              ]
+            },
+            "description": "`refills` takes 1–100 comma-separated IDs and counts as one request."
+          },
+          "response": [
+            {
+              "id": "53e2e31e-11a7-57fe-84e2-ee1cb82b47f8",
+              "name": "Refill statuses",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{key}}\",\n  \"action\": \"refill_status\",\n  \"refills\": \"00000000-0000-4000-8000-000000000002,00000000-0000-4000-8000-000000000004\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v2",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v2"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "body": "[\n  {\n    \"refill\": \"00000000-0000-4000-8000-000000000002\",\n    \"status\": \"Completed\"\n  },\n  {\n    \"refill\": \"00000000-0000-4000-8000-000000000004\",\n    \"status\": {\n      \"error\": \"Invalid refill ID\"\n    }\n  }\n]"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://viahype.store",
+      "type": "string"
+    },
+    {
+      "key": "key",
+      "value": "",
+      "type": "string",
+      "description": "Leave empty here. Set your API key in an environment variable named key (type secret)."
+    },
+    {
+      "key": "service_id",
+      "value": "10284012",
+      "type": "string",
+      "description": "A service ID from services. The default is the example used in the documentation."
+    },
+    {
+      "key": "quantity",
+      "value": "100",
+      "type": "string"
+    },
+    {
+      "key": "reference",
+      "value": "my-order-0001",
+      "type": "string",
+      "description": "Optional idempotency reference, unique per key. Change it for each new order."
+    },
+    {
+      "key": "comments_service_id",
+      "value": "25967373",
+      "type": "string",
+      "description": "A service ID whose type is Custom Comments."
+    },
+    {
+      "key": "order_id",
+      "value": "00000000-0000-4000-8000-000000000001",
+      "type": "string",
+      "description": "Filled automatically after add."
+    },
+    {
+      "key": "refill_id",
+      "value": "00000000-0000-4000-8000-000000000002",
+      "type": "string",
+      "description": "Filled automatically after refill."
+    }
+  ]
+}
