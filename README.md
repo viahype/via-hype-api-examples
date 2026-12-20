@@ -1,6 +1,6 @@
-# Via Hype API examples
+# Via Hype SMM Reseller API v2: Node.js and Python examples
 
-Small, dependency-free clients and examples for the [Via Hype](https://viahype.store) Reseller API v2, in **Node.js** and **Python**.
+Small, dependency-free clients and examples for the [Via Hype](https://viahype.store) SMM panel Reseller API v2, in **Node.js** and **Python**, plus a Postman collection.
 
 The API follows the common SMM panel v2 conventions: one `POST /api/v2` endpoint, with `key` and `action` in the body. These clients add what integrations usually get wrong: errors returned with HTTP 200, rate limits, batches above 100 IDs, and orders whose outcome is unknown after a timeout.
 
