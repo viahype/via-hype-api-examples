@@ -33,3 +33,18 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -W error::ResourceWarning -m unittest -v
         working-directory: python
+
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ["8.1", "8.4"]
+    container: php:${{ matrix.php }}-cli
+    steps:
+      - uses: actions/checkout@v4
+      - run: php test/client_test.php
+        working-directory: php
+      - name: WooCommerce plugin parses and ships the same client
+        run: |
+          php -l woocommerce/via-hype-orders/via-hype-orders.php
+          cmp php/ViaHype.php woocommerce/via-hype-orders/ViaHype.php
