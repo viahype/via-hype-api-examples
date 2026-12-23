@@ -67,8 +67,9 @@ export class ViaHypeClient {
     if (!response.ok || error) {
       const retryAfter = response.status === 429 ? Number(response.headers.get("retry-after")) || 60 : null;
       const message = error ?? `HTTP ${response.status}`;
-      // A temporary failure during add can happen after the order was stored.
-      const ErrorType = action === "add" && message === "Service temporarily unavailable" ? UncertainOrderError : ViaHypeError;
+      // A server failure during add can happen after the order was stored.
+      const uncertain = action === "add" && (response.status >= 500 || message === "Service temporarily unavailable");
+      const ErrorType = uncertain ? UncertainOrderError : ViaHypeError;
       throw new ErrorType(message, { httpStatus: response.status, retryAfter });
     }
     return data;

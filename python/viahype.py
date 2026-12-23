@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+from http.client import HTTPException
 from typing import Any, Iterable, Optional, Union
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -59,7 +60,7 @@ class ViaHypeClient:
         except HTTPError as e:  # 401 and 429 still carry a JSON body
             with e:
                 status, retry_after, raw = e.code, e.headers.get("Retry-After"), e.read()
-        except (URLError, OSError) as e:  # timeouts included
+        except (URLError, OSError, HTTPException) as e:  # timeouts and truncated responses included
             raise error_type(f"Request failed before a response ({e})") from e
         try:
             data = json.loads(raw)
@@ -69,8 +70,8 @@ class ViaHypeClient:
         if status != 200 or error:
             message = error or f"HTTP {status}"
             wait = (int(retry_after) if str(retry_after or "").isdigit() else 60) if status == 429 else None
-            # A temporary failure during add can happen after the order was stored.
-            uncertain = action == "add" and message == "Service temporarily unavailable"
+            # A server failure during add can happen after the order was stored.
+            uncertain = action == "add" and (status >= 500 or message == "Service temporarily unavailable")
             raise (UncertainOrderError if uncertain else ViaHypeError)(message, http_status=status, retry_after=wait)
         return data
 

@@ -1,6 +1,7 @@
 // Local stand-in for POST /api/v2, following the documented contract closely enough to test the client.
 // Keys: "vh_test" works, "vh_limited" gets HTTP 429, anything else gets HTTP 401.
-// add: a link containing "slow" answers after 2 s; "flaky" returns "Service temporarily unavailable".
+// add: a link containing "slow" answers after 2 s; "flaky" returns "Service temporarily unavailable";
+// "gateway" returns HTTP 504 with an error object, as hosting platforms do; "cut" drops the connection mid-response.
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
 
@@ -31,6 +32,8 @@ export async function startFakeApi() {
       case "add": {
         if (String(body.link).includes("slow")) await new Promise((r) => setTimeout(r, 2000));
         if (String(body.link).includes("flaky")) return send(200, { error: "Service temporarily unavailable" });
+        if (String(body.link).includes("gateway")) return send(504, { error: { code: "504", message: "Timed out" } });
+        if (String(body.link).includes("cut")) { res.writeHead(200, { "Content-Length": "100" }); res.write('{"order":'); return setTimeout(() => res.destroy(), 20); }
         if (body.runs !== undefined) return send(200, { error: "Drip-feed is not available" });
         if (!(body.quantity >= SERVICE.min)) return send(200, { error: "Invalid link, quantity or comments" });
         const id = randomUUID(); orders.add(id);

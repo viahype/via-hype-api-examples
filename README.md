@@ -129,7 +129,7 @@ All clients raise `ViaHypeError` for errors returned by the API or by the connec
 - `httpStatus` (`http_status` in Python): `401` for an invalid, revoked or blocked key, `429` for a rate or order limit, and `200` for business errors such as `Insufficient balance` or `Invalid service`. The API returns those with HTTP 200, so checking the status code alone is not enough.
 - `retryAfter` (`retry_after` in Python): seconds to wait after a `429` (the API sends `Retry-After: 60`).
 
-`UncertainOrderError` is a subclass raised only by `add`, when the request timed out, the connection dropped or the API answered `Service temporarily unavailable`. **The order may already exist.** Check your dashboard or the status of recent orders before calling `add` again. In PHP, if you sent a `reference`, you can instead repeat the same call with the same reference. No client retries `add` on its own.
+`UncertainOrderError` is a subclass raised only by `add`, when the request timed out, the connection dropped, the server failed (HTTP 5xx) or the API answered `Service temporarily unavailable`. **The order may already exist.** Check your dashboard or the status of recent orders before calling `add` again. In PHP, if you sent a `reference`, you can instead repeat the same call with the same reference. No client retries `add` on its own.
 
 ## Limits
 

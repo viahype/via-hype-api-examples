@@ -51,6 +51,14 @@ class FakeApi(BaseHTTPRequestHandler):
                 time.sleep(2)
             if "flaky" in body["link"]:
                 return self.send(200, {"error": "Service temporarily unavailable"})
+            if "gateway" in body["link"]:  # hosting platforms answer with an error object
+                return self.send(504, {"error": {"code": "504", "message": "Timed out"}})
+            if "cut" in body["link"]:  # the connection drops in the middle of the response
+                self.send_response(200)
+                self.send_header("Content-Length", "100")
+                self.end_headers()
+                self.wfile.write(b'{"order":')
+                return None
             if body["quantity"] < SERVICE["min"]:
                 return self.send(200, {"error": "Invalid link, quantity or comments"})
             order = str(uuid.uuid4())
@@ -125,9 +133,9 @@ class ClientTest(unittest.TestCase):
         self.assertEqual((ctx.exception.http_status, ctx.exception.retry_after), (429, 60))
 
     def test_uncertain_add(self):
-        for link in ("https://www.instagram.com/slow", "https://www.instagram.com/flaky"):
-            with self.assertRaises(UncertainOrderError):
-                self.client.add(service=101, link=link, quantity=100)
+        for failure in ("slow", "flaky", "gateway", "cut"):
+            with self.subTest(failure), self.assertRaises(UncertainOrderError):
+                self.client.add(service=101, link=f"https://www.instagram.com/{failure}", quantity=100)
         with self.assertRaises(ViaHypeError) as ctx:
             ViaHypeClient(key="vh_test", base_url="http://127.0.0.1:9", timeout=0.5).balance()
         self.assertNotIsInstance(ctx.exception, UncertainOrderError)

@@ -49,8 +49,9 @@ test("HTTP 401 and 429 keep the status and Retry-After", async () => {
 });
 
 test("an add that times out or fails temporarily is reported as uncertain", async () => {
-  await assert.rejects(client.add({ service: 101, link: "https://www.instagram.com/slow", quantity: 100 }), UncertainOrderError);
-  await assert.rejects(client.add({ service: 101, link: "https://www.instagram.com/flaky", quantity: 100 }), UncertainOrderError);
+  for (const failure of ["slow", "flaky", "gateway", "cut"]) {
+    await assert.rejects(client.add({ service: 101, link: `https://www.instagram.com/${failure}`, quantity: 100 }), UncertainOrderError, failure);
+  }
   // The same failure outside add is an ordinary error.
   const unreachable = new ViaHypeClient({ key: "vh_test", baseUrl: "http://127.0.0.1:9", timeoutMs: 500 });
   await assert.rejects(unreachable.balance(), (e) => e instanceof ViaHypeError && !(e instanceof UncertainOrderError));
