@@ -5,7 +5,8 @@
  *
  * Keys: "vh_test" works, "vh_limited" gets HTTP 429, anything else gets HTTP 401.
  * add: a link containing "slow" stores the order and answers after 2 s, "flaky" stores it and returns
- * "Service temporarily unavailable", "gateway" returns HTTP 504 and "broke" returns "Insufficient balance".
+ * "Service temporarily unavailable", "gateway" returns HTTP 504, "broke" returns "Insufficient balance" and
+ * "numeric" creates an order whose IDs are JSON numbers instead of strings.
  */
 declare(strict_types=1);
 
@@ -71,7 +72,7 @@ switch ($body['action'] ?? '') {
         if ($known) { // a repeated reference always returns the stored order
             send(200, $known['payload'] === $payload ? ['order' => $known['order']] : ['error' => 'Reference already used for a different order']);
         }
-        $id = uuid();
+        $id = str_contains($body['link'], 'numeric') ? random_int(100000000, 2147483647) : uuid();
         $state['orders'][$id] = 'Pending';
         if ($reference !== null) {
             $state['references'][$reference] = ['order' => $id, 'payload' => $payload];
@@ -94,7 +95,7 @@ switch ($body['action'] ?? '') {
     case 'refill':
         send(200, isset($body['orders'])
             ? array_map(fn (string $id) => ['order' => $id, 'refill' => isset($state['orders'][$id]) ? uuid() : ['error' => 'Invalid order ID']], explode(',', $body['orders']))
-            : (isset($state['orders'][$body['order']]) ? ['refill' => uuid()] : ['error' => 'Invalid order ID']));
+            : (isset($state['orders'][$body['order']]) ? ['refill' => is_numeric($body['order']) ? 1207459386 : uuid()] : ['error' => 'Invalid order ID']));
     case 'refill_status':
         send(200, isset($body['refills'])
             ? array_map(fn (string $id) => ['refill' => $id, 'status' => 'Pending'], explode(',', $body['refills']))

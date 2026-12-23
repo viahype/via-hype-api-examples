@@ -113,6 +113,13 @@ $tests = [
         same(2, count($client->refillStatuses(['a', 'b'])));
         thrown(InvalidArgumentException::class, fn () => $client->statuses([]));
     },
+    'numeric IDs are returned as strings and accepted back' => function () use ($client, $profile) {
+        $order = $client->add(101, "$profile-numeric", 100, reference: 'sale-numeric');
+        same(true, ctype_digit($order));
+        same('Pending', $client->status($order)['status']);
+        same('Pending', $client->statuses([$order])[$order]['status']);
+        same('1207459386', $client->refill($order));
+    },
     'refill one order' => function () use ($client, $profile) {
         same(36, strlen($client->refill($client->add(101, $profile, 100))));
         same(['status' => 'Rejected', 'reason' => 'Count is below the initial count'], $client->refillStatus('x'));

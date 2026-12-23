@@ -61,7 +61,7 @@ class ViaHypeClient
     }
 
     /**
-     * Creates an order and charges the prepaid balance. Returns the order ID.
+     * Creates an order and charges the prepaid balance. Returns the order ID, always as a string.
      *
      * $reference is your own ID for the order (1-100 characters: A-Z a-z 0-9 . _ : -), unique per
      * API key. Repeating the same call with the same reference returns the same order without a
@@ -83,10 +83,11 @@ class ViaHypeClient
             $fields['reference'] = $reference;
         }
         $data = $this->call('add', $fields);
-        if (!is_string($data['order'] ?? null)) {
+        $order = $data['order'] ?? null;
+        if (!is_string($order) && !is_int($order)) {
             throw new UncertainOrderError('Unexpected response without an order ID', 200);
         }
-        return $data['order'];
+        return (string) $order;
     }
 
     /** Status of one order: charge, start_count, status, remains, currency. */
@@ -105,10 +106,10 @@ class ViaHypeClient
         return $result;
     }
 
-    /** Requests a refill for one eligible order. Returns the refill ID. */
+    /** Requests a refill for one eligible order. Returns the refill ID, always as a string. */
     public function refill(string $order): string
     {
-        return $this->call('refill', ['order' => $order])['refill'];
+        return (string) $this->call('refill', ['order' => $order])['refill'];
     }
 
     /** Refills for many orders, 100 per request: [['order' => ..., 'refill' => id | ['error' => ...]]]. */
