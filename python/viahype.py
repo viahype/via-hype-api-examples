@@ -84,12 +84,16 @@ class ViaHypeClient:
         return self._call("balance")
 
     def add(self, service: int, link: str, quantity: int, comments: Union[str, list[str], None] = None) -> str:
-        """Creates an order and charges the prepaid balance. Returns the order ID.
+        """Creates an order and charges the prepaid balance. Returns the order ID, always as a string.
         Never call it to check a price, and never retry it blindly after an error."""
         fields: dict[str, Any] = {"service": service, "link": link, "quantity": quantity}
         if comments is not None:
             fields["comments"] = "\n".join(comments) if isinstance(comments, list) else comments
-        return self._call("add", **fields)["order"]
+        data = self._call("add", **fields)
+        order = data.get("order") if isinstance(data, dict) else None
+        if order is None:
+            raise UncertainOrderError("Unexpected response without an order ID", http_status=200)
+        return str(order)
 
     def status(self, order: str) -> dict:
         """Status of one order: charge, start_count, status, remains, currency."""
@@ -103,8 +107,8 @@ class ViaHypeClient:
         return result
 
     def refill(self, order: str) -> str:
-        """Requests a refill for one eligible order. Returns the refill ID."""
-        return self._call("refill", order=str(order))["refill"]
+        """Requests a refill for one eligible order. Returns the refill ID, always as a string."""
+        return str(self._call("refill", order=str(order))["refill"])
 
     def refills(self, orders: Iterable[str]) -> list[dict]:
         """Refills for many orders, 100 per request: [{"order", "refill": id | {"error"}}]."""

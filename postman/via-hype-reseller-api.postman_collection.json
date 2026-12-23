@@ -1021,7 +1021,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "const data = pm.response.json();",
-                  "if (data && typeof data.refill === 'string') {",
+                  "if (data && ['string', 'number'].includes(typeof data.refill)) {",
                   "  pm.collectionVariables.set('refill_id', data.refill);",
                   "}"
                 ]

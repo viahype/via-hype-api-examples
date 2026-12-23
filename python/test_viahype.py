@@ -1,6 +1,7 @@
 """Tests against a local stand-in for POST /api/v2. Run: python3 -m unittest -v"""
 import json
 import os
+import random
 import threading
 import time
 import unittest
@@ -61,8 +62,10 @@ class FakeApi(BaseHTTPRequestHandler):
                 return None
             if body["quantity"] < SERVICE["min"]:
                 return self.send(200, {"error": "Invalid link, quantity or comments"})
-            order = str(uuid.uuid4())
-            ORDERS.add(order)
+            if "empty" in body["link"]:
+                return self.send(200, {})
+            order = str(uuid.uuid4()) if "legacy" in body["link"] else random.randint(100000000, 2147483647)
+            ORDERS.add(str(order))
             return self.send(200, {"order": order})
         if action == "status":
             if "orders" in body:
@@ -70,9 +73,9 @@ class FakeApi(BaseHTTPRequestHandler):
             return self.send(200, one(body["order"]))
         if action == "refill":
             if "orders" in body:
-                return self.send(200, [{"order": i, "refill": str(uuid.uuid4()) if i in ORDERS else {"error": "Invalid order ID"}}
+                return self.send(200, [{"order": i, "refill": random.randint(100000000, 2147483647) if i in ORDERS else {"error": "Invalid order ID"}}
                                        for i in ids(body["orders"])])
-            return self.send(200, {"refill": str(uuid.uuid4())} if body["order"] in ORDERS else {"error": "Invalid order ID"})
+            return self.send(200, {"refill": random.randint(100000000, 2147483647)} if body["order"] in ORDERS else {"error": "Invalid order ID"})
         if action == "refill_status":
             if "refills" in body:
                 return self.send(200, [{"refill": i, "status": "Pending"} for i in ids(body["refills"])])
@@ -133,7 +136,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual((ctx.exception.http_status, ctx.exception.retry_after), (429, 60))
 
     def test_uncertain_add(self):
-        for failure in ("slow", "flaky", "gateway", "cut"):
+        for failure in ("slow", "flaky", "gateway", "cut", "empty"):
             with self.subTest(failure), self.assertRaises(UncertainOrderError):
                 self.client.add(service=101, link=f"https://www.instagram.com/{failure}", quantity=100)
         with self.assertRaises(ViaHypeError) as ctx:
@@ -151,14 +154,20 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(result[ids[1]], {"error": "Invalid order ID"})
         refills = self.client.refills(ids[:120])
         self.assertEqual(len(refills), 120)
-        self.assertIsInstance(refills[0]["refill"], str)
+        self.assertIsInstance(refills[0]["refill"], int)
         self.assertEqual(refills[1]["refill"], {"error": "Invalid order ID"})
         self.assertEqual(len(self.client.refill_statuses(["a", "b"])), 2)
         with self.assertRaises(ValueError):
             self.client.statuses([])
 
+    def test_numeric_and_uuid_order_ids(self):
+        for name, pattern in (("numeric", r"^\d{9,10}$"), ("legacy", r"^[0-9a-f-]{36}$")):
+            order = self.client.add(service=101, link=f"https://www.instagram.com/{name}", quantity=100)
+            self.assertRegex(order, pattern)
+            self.assertEqual(self.client.statuses([order])[order]["status"], "Pending")
+
     def test_refill_one_order(self):
-        self.assertEqual(len(self.client.refill(self.new_order())), 36)
+        self.assertRegex(self.client.refill(self.new_order()), r"^\d{9,10}$")
         self.assertEqual(self.client.refill_status("x"), {"status": "Rejected", "reason": "Count is below the initial count"})
 
 

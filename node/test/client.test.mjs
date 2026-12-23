@@ -26,8 +26,16 @@ test("sends key and action as JSON in the body, never in the URL", async () => {
 test("services, add and status", async () => {
   assert.deepEqual(await client.services(), [SERVICE]);
   const order = await client.add({ service: 101, link: "https://www.instagram.com/example", quantity: 100 });
-  assert.match(order, /^[0-9a-f-]{36}$/);
+  assert.match(order, /^\d{9,10}$/);
   assert.equal((await client.status(order)).status, "Pending");
+});
+
+test("numeric and UUID order IDs are returned as strings and accepted back", async () => {
+  for (const [name, format] of [["numeric", /^\d{9,10}$/], ["legacy", /^[0-9a-f-]{36}$/]]) {
+    const order = await client.add({ service: 101, link: `https://www.instagram.com/${name}`, quantity: 100 });
+    assert.match(order, format);
+    assert.equal((await client.statuses([order]))[order].status, "Pending");
+  }
 });
 
 test("comments given as an array are sent one per line", async () => {
@@ -49,7 +57,7 @@ test("HTTP 401 and 429 keep the status and Retry-After", async () => {
 });
 
 test("an add that times out or fails temporarily is reported as uncertain", async () => {
-  for (const failure of ["slow", "flaky", "gateway", "cut"]) {
+  for (const failure of ["slow", "flaky", "gateway", "cut", "empty"]) {
     await assert.rejects(client.add({ service: 101, link: `https://www.instagram.com/${failure}`, quantity: 100 }), UncertainOrderError, failure);
   }
   // The same failure outside add is an ordinary error.
@@ -69,7 +77,7 @@ test("batches are split into requests of at most 100 IDs and merged", async () =
 
   const refills = await client.refills(ids.slice(0, 120));
   assert.equal(refills.length, 120);
-  assert.equal(typeof refills[0].refill, "string");
+  assert.equal(typeof refills[0].refill, "number");
   assert.deepEqual(refills[1].refill, { error: "Invalid order ID" });
   assert.equal((await client.refillStatuses(["a", "b"])).length, 2);
   await assert.rejects(client.statuses([]), /at least one ID/);
@@ -77,6 +85,6 @@ test("batches are split into requests of at most 100 IDs and merged", async () =
 
 test("refill and refill status for one order", async () => {
   const order = await client.add({ service: 101, link: "https://www.instagram.com/example", quantity: 100 });
-  assert.match(await client.refill(order), /^[0-9a-f-]{36}$/);
+  assert.match(await client.refill(order), /^\d{9,10}$/);
   assert.deepEqual(await client.refillStatus("x"), { status: "Rejected", reason: "Count is below the initial count" });
 });

@@ -82,13 +82,15 @@ export class ViaHypeClient {
   balance() { return this.#call("balance"); }
 
   /**
-   * Creates an order and charges the prepaid balance. Returns the order ID.
+   * Creates an order and charges the prepaid balance. Returns the order ID, always as a string.
    * Never call it to check a price, and never retry it blindly after an error.
    */
   async add({ service, link, quantity, comments }) {
     const fields = { service, link, quantity };
     if (comments !== undefined) fields.comments = Array.isArray(comments) ? comments.join("\n") : comments;
-    return (await this.#call("add", fields)).order;
+    const order = (await this.#call("add", fields))?.order ?? null;
+    if (order === null) throw new UncertainOrderError("Unexpected response without an order ID", { httpStatus: 200 });
+    return String(order);
   }
 
   /** Status of one order: { charge, start_count, status, remains, currency }. */
@@ -101,8 +103,12 @@ export class ViaHypeClient {
     return result;
   }
 
-  /** Requests a refill for one eligible order. Returns the refill ID. */
-  async refill(order) { return (await this.#call("refill", { order: String(order) })).refill; }
+  /** Requests a refill for one eligible order. Returns the refill ID, always as a string. */
+  async refill(order) {
+    const refill = (await this.#call("refill", { order: String(order) }))?.refill ?? null;
+    if (refill === null) throw new ViaHypeError("Unexpected response without a refill ID", { httpStatus: 200 });
+    return String(refill);
+  }
 
   /** Refills for many orders, 100 per request: [{ order, refill: id | { error } }]. */
   async refills(orders) {
