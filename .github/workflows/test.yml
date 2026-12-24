@@ -48,3 +48,16 @@ jobs:
         run: |
           php -l woocommerce/via-hype-orders/via-hype-orders.php
           cmp php/ViaHype.php woocommerce/via-hype-orders/ViaHype.php
+
+  composer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: composer validate --strict
+      - name: The package installs and loads the client
+        run: |
+          mkdir "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          composer init --no-interaction --name=example/app
+          composer config repositories.local "{\"type\": \"path\", \"url\": \"$GITHUB_WORKSPACE\"}"
+          composer require --no-interaction "viahype/smm-panel-api:*@dev"
+          php -r 'require "vendor/autoload.php"; new ViaHype\ViaHypeClient("test"); exit(class_exists(ViaHype\UncertainOrderError::class) ? 0 : 1);'

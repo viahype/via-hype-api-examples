@@ -1,0 +1,39 @@
+{
+    "name": "viahype/smm-panel-api",
+    "description": "PHP client for the Via Hype SMM panel API v2: services, balance, orders, order status and refills, with safe retries by reference.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "smm",
+        "smm panel",
+        "smm api",
+        "smm panel api",
+        "reseller",
+        "reseller api",
+        "api client",
+        "via hype"
+    ],
+    "homepage": "https://viahype.store/developers",
+    "authors": [
+        {
+            "name": "Via Hype",
+            "email": "hello@viahype.store",
+            "homepage": "https://viahype.store"
+        }
+    ],
+    "support": {
+        "email": "hello@viahype.store",
+        "docs": "https://viahype.store/developers",
+        "issues": "https://github.com/viahype/via-hype-api-examples/issues",
+        "source": "https://github.com/viahype/via-hype-api-examples"
+    },
+    "require": {
+        "php": ">=8.1",
+        "ext-curl": "*"
+    },
+    "autoload": {
+        "classmap": [
+            "php/ViaHype.php"
+        ]
+    }
+}

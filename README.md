@@ -68,12 +68,18 @@ VIA_HYPE_API_KEY=... python3 export_catalog.py --markup 1.5 > catalog.csv
 
 ## PHP (8.1 or later)
 
-Copy [`php/ViaHype.php`](php/ViaHype.php) into your project. It needs only the cURL extension, no Composer packages.
+Install it with [Composer](https://getcomposer.org):
+
+```bash
+composer require viahype/smm-panel-api
+```
+
+Or copy [`php/ViaHype.php`](php/ViaHype.php) into your project and load it with `require_once 'ViaHype.php';`. Either way, it needs only the cURL extension.
 
 ```php
 use ViaHype\{UncertainOrderError, ViaHypeClient};
 
-require_once 'ViaHype.php';
+require_once __DIR__ . '/vendor/autoload.php';
 
 $client = new ViaHypeClient(); // reads VIA_HYPE_API_KEY
 
